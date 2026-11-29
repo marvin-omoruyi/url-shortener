@@ -1,8 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+#[derive(Clone)]
 pub struct AppState {
-    url_mappings: Arc<Mutex<HashMap<String, String>>>,
+    // we use a hashmap for now, as an in memeroy choice
+    pub url_mappings: Arc<Mutex<HashMap<String, String>>>,
 }
 
 impl AppState {
