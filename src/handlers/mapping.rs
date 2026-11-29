@@ -42,6 +42,14 @@ pub async fn redirect(
     State(app_state): State<AppState>,
     Path(short_code): Path<String>,
 ) -> Result<Redirect, (StatusCode, Json<String>)> {
+    // making sure the short code is 8 chars long, since thats all we allow
+    if short_code.len() != 8 {
+        return Err((
+            StatusCode::NOT_ACCEPTABLE,
+            Json("short code must be 8 characters long".to_string()),
+        ));
+    }
+
     let url_mappings = app_state.url_mappings.lock().unwrap();
 
     match url_mappings.get(&short_code) {

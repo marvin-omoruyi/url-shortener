@@ -16,7 +16,7 @@ pub fn app(app_state: AppState) -> Router {
 }
 
 async fn root() -> &'static str {
-    "POST /shorten/{url} to generate short codes"
+    "use POST on /shorten (with a JSON body { url: xyz.com }) to generate short codes"
 }
 
 async fn health() -> &'static str {
