@@ -1,4 +1,4 @@
-use crate::models::Url;
+use crate::models::{ShortCode, Url};
 use axum::{
     Json,
     extract::{Path, State},
@@ -12,27 +12,25 @@ use crate::state::AppState;
 pub async fn new_code(
     State(state): State<AppState>,
     Json(payload): Json<Url>,
-) -> (StatusCode, Json<String>) {
+) -> (StatusCode, Json<ShortCode>) {
     let hash = Sha256::digest(&payload.url);
     let hex_str = hex::encode(&hash);
-    let short_code = &hex_str[0..8];
+    let short_code_str = &hex_str[0..8];
+
+    let short_code = ShortCode {
+        code: short_code_str.to_string(),
+    };
 
     let mut url_mappings = state.url_mappings.lock().unwrap();
 
-    match url_mappings.get(short_code) {
+    match url_mappings.get(short_code_str) {
         None => {
-            url_mappings.insert(short_code.to_string(), payload.url);
+            url_mappings.insert(short_code_str.to_string(), payload.url);
 
-            (
-                StatusCode::CREATED,
-                Json("short code created: ".to_string() + short_code),
-            )
+            (StatusCode::CREATED, Json(short_code))
         }
 
-        Some(_) => (
-            StatusCode::CONFLICT,
-            Json("short code already exists: ".to_string() + short_code),
-        ),
+        Some(_) => (StatusCode::CONFLICT, Json(short_code)),
     }
 }
 
