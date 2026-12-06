@@ -1,5 +1,6 @@
 use axum::{
     Router,
+    http::StatusCode,
     routing::{get, post},
 };
 
@@ -19,6 +20,6 @@ async fn root() -> &'static str {
     "use POST on /shorten (with a JSON body { url: xyz.com }) to generate short codes"
 }
 
-async fn health() -> &'static str {
-    "o.k"
+async fn health() -> StatusCode {
+    StatusCode::OK
 }

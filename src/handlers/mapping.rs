@@ -6,14 +6,30 @@ use axum::{
     response::Redirect,
 };
 use sha2::{Digest, Sha256};
+use url as url_crate;
 
 use crate::state::AppState;
 
 pub async fn new_code(
     State(state): State<AppState>,
     Json(payload): Json<Url>,
-) -> (StatusCode, Json<ShortCode>) {
-    let hash = Sha256::digest(&payload.url);
+) -> Result<Json<ShortCode>, StatusCode> {
+    let url_str = &payload.url;
+    let url = url_str.trim();
+
+    let url_is_valid = url_crate::Url::parse(url).is_ok();
+    match url_is_valid {
+        true => {
+            // URL is valid
+            println!("url '{}' is valid", url)
+        }
+        false => {
+            // URL is invalid
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+
+    let hash = Sha256::digest(url);
     let hex_str = hex::encode(&hash);
     let short_code_str = &hex_str[0..8];
 
@@ -25,12 +41,12 @@ pub async fn new_code(
 
     match url_mappings.get(short_code_str) {
         None => {
-            url_mappings.insert(short_code_str.to_string(), payload.url);
+            url_mappings.insert(short_code_str.to_string(), url.into());
 
-            (StatusCode::CREATED, Json(short_code))
+            Ok(Json(short_code))
         }
 
-        Some(_) => (StatusCode::CONFLICT, Json(short_code)),
+        Some(_) => Ok(Json(short_code)),
     }
 }
 
