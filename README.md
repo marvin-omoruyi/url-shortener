@@ -7,7 +7,7 @@ This project is a web backend for a URL shortener. It takes in a URL as an input
 There are 4 endpoints that are exposed.
 
 - `/` (GET) is the root. It gives basic instructions on how to generate codes
-- `/health` (GET) returns "o.k"
+- `/health` (GET) returns 200
 - `/shorten` (POST) receives a JSON payload with one element, formatted { "url": "xyz.com" }. Returns 201 (CREATED) if the URL has yet to receive a code. Returns 409 (CONFLICT) if the URL has already received a code. Regardless, it will also return a JSON body that simply tells the user the code.
 - `/{code}` (GET) takes the 'code' path and checks if there is a match. If there is a match, 307 (TEMPORARY REDIRECT) is returned, and the user is redirected to the corresponding URL.
 
