@@ -9,7 +9,7 @@ pub struct Url {
 // this is unused, but is idiomatic so ill keep it
 
 // database models
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Debug)]
 pub struct Link {
     pub url: String,
     pub short_code: String,

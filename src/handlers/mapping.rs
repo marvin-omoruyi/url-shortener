@@ -2,6 +2,7 @@ use crate::models::{Link, Url};
 use axum::{
     Json,
     extract::{Path, State},
+    http::StatusCode,
     response::Redirect,
 };
 use chrono::Utc;
@@ -30,7 +31,7 @@ fn get_short_code(url_str: &str) -> String {
 pub async fn new_code(
     State(state): State<AppState>,
     Json(payload): Json<Url>,
-) -> Result<Json<Link>, AppError> {
+) -> Result<(StatusCode, Json<Link>), AppError> {
     let url_string_untrimmed = payload.url;
     let url_string = url_string_untrimmed.trim().to_string();
 
@@ -56,10 +57,12 @@ pub async fn new_code(
 
             url_mappings.insert(short_code_string.clone(), new_link.clone());
 
-            Ok(Json(new_link))
+            Ok((StatusCode::CREATED, Json(new_link)))
         }
 
-        Some(link) => Ok(Json(link.clone())),
+        Some(link) => Err(AppError::ShortCodeClash {
+            short_code: link.short_code.clone(),
+        }),
     }
 }
 

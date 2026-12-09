@@ -13,6 +13,7 @@ pub enum AppError {
     MalformedUrl { url: String },
     WrongShortCodeLength { expected: u32, got: usize },
     NonExistentShortCode { short_code: String },
+    ShortCodeClash { short_code: String },
 }
 
 // implements Error so that AppError is an actual Rust error
@@ -22,17 +23,20 @@ impl Error for AppError {}
 impl fmt::Display for AppError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            AppError::MalformedUrl { url } => write!(f, "Url is malformed. You sent `{url}`"),
+            AppError::MalformedUrl { url } => write!(f, "Url is malformed [{url}]"),
             AppError::WrongShortCodeLength { expected, got } => {
                 write!(
                     f,
-                    "Short code must be {expected} digits long. Received {got} digit long code."
+                    "Short code must be {expected} digits long, not {got} digits long"
                 )
             }
             AppError::NonExistentShortCode { short_code } => write!(
                 f,
-                "you've turned me into a teapot. i hope you and your non-existent short code are happy :( : {short_code}"
+                "you've turned me into a teapot. i hope you and your fake short code are happy :( [{short_code}]"
             ),
+            AppError::ShortCodeClash { short_code } => {
+                write!(f, "This link already has a short code [{short_code}]")
+            }
         }
     }
 }
@@ -52,8 +56,9 @@ impl IntoResponse for AppError {
                 got: _,
             } => (StatusCode::BAD_REQUEST, self_string),
             AppError::NonExistentShortCode { short_code: _ } => {
-                (StatusCode::BAD_REQUEST, self_string)
+                (StatusCode::NOT_FOUND, self_string)
             }
+            AppError::ShortCodeClash { short_code: _ } => (StatusCode::CONFLICT, self_string),
         };
 
         (status, Json(msg)).into_response()
